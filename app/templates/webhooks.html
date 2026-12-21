@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Webhooks — Payment Reconciliation{% endblock %}
+{% block content %}
+<h1 style="margin:0 0 14px;font-size:20px;">Webhook Events Log (Recent 100)</h1>
+
+<div class="grid">
+  <div class="card"><h3>Total</h3><div class="val">{{ wh_health.get('total', 0) }}</div></div>
+  <div class="card"><h3>Processed</h3><div class="val">{{ wh_health.get('processed', 0) }}</div></div>
+  <div class="card"><h3>Duplicate</h3><div class="val">{{ wh_health.get('duplicate', 0) }}</div></div>
+  <div class="card"><h3>Out-of-Order</h3><div class="val">{{ wh_health.get('ignored_out_of_order', 0) }}</div></div>
+  <div class="card"><h3>Rejected Sig</h3><div class="val">{{ wh_health.get('rejected_sig', 0) }}</div></div>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Event ID</th>
+      <th>Type</th>
+      <th>Gateway</th>
+      <th>Payment ID</th>
+      <th>Order ID</th>
+      <th class="num">Amount</th>
+      <th>Sig Valid</th>
+      <th>Status</th>
+      <th>Received At</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for e in events %}
+    <tr>
+      <td><code>{{ e.event_id }}</code></td>
+      <td><code>{{ e.event_type }}</code></td>
+      <td>{{ e.gateway }}</td>
+      <td><code>{{ e.payment_id or '-' }}</code></td>
+      <td>{% if e.order_id %}<a href="/orders/{{ e.order_id }}" style="color:#1d4ed8;text-decoration:none;"><code>{{ e.order_id }}</code></a>{% else %}-{% endif %}</td>
+      <td class="num">{% if e.amount_paise is not none %}₹{{ from_paise(e.amount_paise) }}{% else %}-{% endif %}</td>
+      <td><span class="badge {{ 'b-ok' if e.signature_valid else 'b-critical' }}">{{ 'yes' if e.signature_valid else 'no' }}</span></td>
+      <td><code>{{ e.process_status }}</code></td>
+      <td class="meta">{{ e.received_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="9" class="meta">No webhook events received yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

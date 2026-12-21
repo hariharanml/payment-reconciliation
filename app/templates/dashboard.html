@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Payment Reconciliation{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap;">
+  <h1 style="margin:0;font-size:20px;">November 2026 Tie-Out Dashboard</h1>
+  <div>
+    <a class="btn btn-secondary" href="/api/exceptions/export">Export exceptions.csv</a>
+    <a class="btn" href="/uploads">Upload / Run</a>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Gross Expected</h3>
+    <div class="val">₹{{ totals.expected_inr }}</div>
+    <div class="sub">{{ totals.expected_paise }} paise</div>
+  </div>
+  <div class="card">
+    <h3>Fees &amp; GST</h3>
+    <div class="val">₹{{ totals.fees_tax_inr }}</div>
+    <div class="sub">{{ totals.fees_tax_paise }} paise</div>
+  </div>
+  <div class="card">
+    <h3>Settled Refunds</h3>
+    <div class="val">₹{{ totals.refunds_inr }}</div>
+    <div class="sub">{{ totals.refunds_paise }} paise</div>
+  </div>
+  <div class="card">
+    <h3>Chargebacks</h3>
+    <div class="val">₹{{ totals.chargebacks_inr }}</div>
+    <div class="sub">{{ totals.chargebacks_paise }} paise</div>
+  </div>
+  <div class="card">
+    <h3>In Transit (T+2 / T+10)</h3>
+    <div class="val">₹{{ totals.in_transit_inr }}</div>
+    <div class="sub">{{ totals.in_transit_paise }} paise</div>
+  </div>
+  <div class="card">
+    <h3>Explained Exceptions</h3>
+    <div class="val">₹{{ totals.explained_exceptions_inr }}</div>
+    <div class="sub">{{ totals.explained_exceptions_paise }} paise</div>
+  </div>
+  <div class="card">
+    <h3>Net Bank Received</h3>
+    <div class="val">₹{{ totals.received_inr }}</div>
+    <div class="sub">{{ totals.received_paise }} paise</div>
+  </div>
+  <div class="card">
+    <h3>Unexplained Delta</h3>
+    <div class="val" style="color:{{ '#15803d' if totals.unexplained_delta_paise == 0 else '#b91c1c' }};">
+      ₹{{ totals.unexplained_delta_inr }}
+    </div>
+    <div class="sub">{{ totals.unexplained_delta_paise }} paise {% if totals.unexplained_delta_paise == 0 %}<span class="badge b-ok">TIED OUT</span>{% endif %}</div>
+  </div>
+</div>
+
+<div class="two-col">
+  <div>
+    <div class="section-title">Exceptions by Issue Type ({{ total_exceptions }} total · {{ backfilled_count }} UTC-gap backfilled)</div>
+    <table>
+      <thead>
+        <tr><th>Issue Type</th><th class="num">Count</th></tr>
+      </thead>
+      <tbody>
+        {% for issue_type, cnt in counts_by_type %}
+        <tr>
+          <td><a href="/exceptions?issue_type={{ issue_type }}" style="color:#1d4ed8;text-decoration:none;"><code>{{ issue_type }}</code></a></td>
+          <td class="num">{{ cnt }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="2" class="meta">No exceptions detected.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div>
+    <div class="section-title">Webhook Health</div>
+    <table>
+      <thead><tr><th>Status</th><th class="num">Count</th></tr></thead>
+      <tbody>
+        <tr><td>Total logged</td><td class="num">{{ wh_health.get('total', 0) }}</td></tr>
+        <tr><td>Processed</td><td class="num">{{ wh_health.get('processed', 0) }}</td></tr>
+        <tr><td>Duplicate (ignored)</td><td class="num">{{ wh_health.get('duplicate', 0) }}</td></tr>
+        <tr><td>Ignored out-of-order</td><td class="num">{{ wh_health.get('ignored_out_of_order', 0) }}</td></tr>
+        <tr><td>Orphan</td><td class="num">{{ wh_health.get('orphan', 0) }}</td></tr>
+        <tr><td>Rejected signature (401)</td><td class="num">{{ wh_health.get('rejected_sig', 0) }}</td></tr>
+      </tbody>
+    </table>
+
+    <div class="section-title">Severity Summary</div>
+    <table>
+      <thead><tr><th>Severity</th><th class="num">Count</th></tr></thead>
+      <tbody>
+        {% for sev in ['critical', 'high', 'medium', 'info'] %}
+        <tr>
+          <td><span class="badge b-{{ sev }}">{{ sev }}</span></td>
+          <td class="num">{{ counts_by_severity.get(sev, 0) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

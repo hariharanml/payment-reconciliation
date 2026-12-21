@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Uploads — Payment Reconciliation{% endblock %}
+{% block content %}
+<h1 style="margin:0 0 14px;font-size:20px;">CSV Upload &amp; Reconciliation Console</h1>
+
+<div class="two-col">
+  <div class="card">
+    <h3>Upload CSV Files</h3>
+    <p class="meta">Supported: store_orders, razorpay_payments, cashfree_payments, refunds, chargebacks, razorpay_settlements, cashfree_settlements, cod_remittances, bank_statement.</p>
+    <form id="upload-form" style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+      <select name="file_type">
+        <option value="">Auto-detect by filename / headers</option>
+        <option value="store_orders">store_orders</option>
+        <option value="razorpay_payments">razorpay_payments</option>
+        <option value="cashfree_payments">cashfree_payments</option>
+        <option value="refunds">refunds</option>
+        <option value="chargebacks">chargebacks</option>
+        <option value="razorpay_settlements">razorpay_settlements</option>
+        <option value="cashfree_settlements">cashfree_settlements</option>
+        <option value="cod_remittances">cod_remittances</option>
+        <option value="bank_statement">bank_statement</option>
+      </select>
+      <input type="file" name="files" multiple accept=".csv,text/csv" required />
+      <button class="btn" type="submit">Upload &amp; Ingest</button>
+    </form>
+    <pre id="upload-result" style="margin-top:12px;background:#f9fafb;padding:10px;border-radius:6px;font-size:12px;white-space:pre-wrap;"></pre>
+  </div>
+
+  <div class="card">
+    <h3>Run Reconciliation</h3>
+    <p class="meta">Recomputes all matches, rules, and tie-out waterfall, updates <code>output/exceptions.csv</code>, and persists exceptions to the database.</p>
+    <button id="run-btn" class="btn" type="button" style="margin-top:10px;">Trigger Reconcile Run</button>
+    <pre id="run-result" style="margin-top:12px;background:#f9fafb;padding:10px;border-radius:6px;font-size:12px;white-space:pre-wrap;"></pre>
+  </div>
+</div>
+
+<script>
+  document.getElementById("upload-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const out = document.getElementById("upload-result");
+    out.textContent = "Uploading...";
+    const fd = new FormData(e.target);
+    const resp = await fetch("/api/ingest/csv", { method: "POST", body: fd });
+    const data = await resp.json();
+    out.textContent = JSON.stringify(data, null, 2);
+  });
+
+  document.getElementById("run-btn").addEventListener("click", async () => {
+    const out = document.getElementById("run-result");
+    out.textContent = "Running reconciliation...";
+    const resp = await fetch("/api/reconcile/run", { method: "POST" });
+    const data = await resp.json();
+    out.textContent = JSON.stringify(data, null, 2);
+  });
+</script>
+{% endblock %}

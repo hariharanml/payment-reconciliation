@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Exceptions — Payment Reconciliation{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap;">
+  <h1 style="margin:0;font-size:20px;">Exceptions</h1>
+  <a class="btn btn-secondary" href="/api/exceptions/export">Export CSV</a>
+</div>
+
+<form id="filter-form" class="filters" method="get" action="/exceptions"
+      hx-get="/exceptions/partial" hx-target="#exceptions-table" hx-trigger="change, submit">
+  <select name="issue_type">
+    <option value="">All issue types</option>
+    {% for t in all_types %}
+      <option value="{{ t }}" {% if t == issue_type %}selected{% endif %}>{{ t }}</option>
+    {% endfor %}
+  </select>
+  <select name="severity">
+    <option value="">All severities</option>
+    {% for s in ['critical', 'high', 'medium', 'info'] %}
+      <option value="{{ s }}" {% if s == severity %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <input type="text" name="q" value="{{ q }}" placeholder="Search order, payment, or text..." style="min-width:240px;" />
+  <button class="btn" type="submit">Filter</button>
+  <a class="btn btn-secondary" href="/exceptions">Reset</a>
+</form>
+
+<div id="exceptions-table">
+  {% include "_exceptions_rows.html" %}
+</div>
+<script>
+  // Progressive no-CDN live filter matching HTMX partial contract
+  (function () {
+    const form = document.getElementById("filter-form");
+    const target = document.getElementById("exceptions-table");
+    if (!form || !target) return;
+    form.addEventListener("change", function () {
+      const params = new URLSearchParams(new FormData(form));
+      fetch("/exceptions/partial?" + params.toString())
+        .then((r) => r.ok ? r.text() : Promise.reject())
+        .then((html) => { target.innerHTML = html; })
+        .catch(() => form.submit());
+    });
+  })();
+</script>
+{% endblock %}

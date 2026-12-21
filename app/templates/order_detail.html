@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.order_id }} — Trace{% endblock %}
+{% block content %}
+<div style="margin-bottom:14px;">
+  <a href="/exceptions" style="color:#1d4ed8;text-decoration:none;">&larr; Back to Exceptions</a>
+</div>
+<h1 style="margin:0 0 14px;font-size:20px;">Order Trace: <code>{{ order.order_id }}</code></h1>
+
+<div class="grid">
+  <div class="card"><h3>Total</h3><div class="val">₹{{ from_paise(order.total_paise) }}</div><div class="sub">{{ order.payment_method }} {% if order.gateway %}/ {{ order.gateway }}{% endif %}</div></div>
+  <div class="card"><h3>Financial Status</h3><div class="val">{{ order.financial_status }}</div><div class="sub">{{ order.delivery_status }}</div></div>
+  <div class="card"><h3>Created (IST Date)</h3><div class="val">{{ order.created_date_ist }}</div><div class="sub">{{ order.customer_email }}</div></div>
+  <div class="card"><h3>Exceptions</h3><div class="val">{{ exceptions|length }}</div><div class="sub">{{ order.tags or 'no tags' }}</div></div>
+</div>
+
+{% if exceptions %}
+<div class="section-title">Exceptions</div>
+<table>
+  <thead><tr><th>Severity</th><th>Issue Type</th><th>Payment/Ref</th><th class="num">Amount</th><th>Explanation</th></tr></thead>
+  <tbody>
+    {% for e in exceptions %}
+    <tr>
+      <td><span class="badge b-{{ e.severity }}">{{ e.severity }}</span></td>
+      <td><code>{{ e.issue_type }}</code></td>
+      <td><code>{{ e.payment_id or '-' }}</code></td>
+      <td class="num">₹{{ from_paise(e.amount_paise) }}</td>
+      <td>{{ e.explanation }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+<div class="section-title">Gateway Payments</div>
+<table>
+  <thead><tr><th>Gateway</th><th>Payment ID</th><th>Status</th><th>Method</th><th class="num">Amount</th><th class="num">Fee + Tax</th><th>Source</th></tr></thead>
+  <tbody>
+    {% for p in payments %}
+    <tr>
+      <td>{{ p.gateway }}</td>
+      <td><code>{{ p.payment_id }}</code></td>
+      <td><code>{{ p.status }}</code></td>
+      <td>{{ p.method }}</td>
+      <td class="num">₹{{ from_paise(p.amount_paise) }}</td>
+      <td class="num">₹{{ from_paise(p.fee_paise + p.tax_paise) }}</td>
+      <td><code>{{ p.source }}</code></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="meta">No gateway payments recorded for this order.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="section-title">Settlement Items</div>
+<table>
+  <thead><tr><th>Batch ID</th><th>Type</th><th>Entity ID</th><th>UTR</th><th class="num">Amount</th><th class="num">Fee</th><th class="num">Tax</th><th>Settled On</th></tr></thead>
+  <tbody>
+    {% for s in settlement_items %}
+    <tr>
+      <td><code>{{ s.settlement_id }}</code></td>
+      <td><code>{{ s.item_type }}</code></td>
+      <td><code>{{ s.entity_id }}</code></td>
+      <td><code>{{ s.utr }}</code></td>
+      <td class="num">₹{{ from_paise(s.amount_paise) }}</td>
+      <td class="num">₹{{ from_paise(s.fee_paise) }}</td>
+      <td class="num">₹{{ from_paise(s.tax_paise) }}</td>
+      <td>{{ s.settled_on }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8" class="meta">No settlement items matched.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% if cod_remittances %}
+<div class="section-title">COD Remittances</div>
+<table>
+  <thead><tr><th>Courier</th><th>AWB</th><th>Ref</th><th class="num">Collected</th><th class="num">Remitted</th><th>Date</th></tr></thead>
+  <tbody>
+    {% for c in cod_remittances %}
+    <tr>
+      <td>{{ c.courier }}</td>
+      <td><code>{{ c.awb }}</code></td>
+      <td><code>{{ c.remittance_ref }}</code></td>
+      <td class="num">₹{{ from_paise(c.cod_collected_paise) }}</td>
+      <td class="num">₹{{ from_paise(c.remitted_amount_paise) }}</td>
+      <td>{{ c.remittance_date }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+<div class="section-title">Bank Credit Lines</div>
+<table>
+  <thead><tr><th>Date</th><th>Narration</th><th>Ref</th><th class="num">Credit</th></tr></thead>
+  <tbody>
+    {% for b in bank_rows %}
+    <tr>
+      <td>{{ b.txn_date }}</td>
+      <td><code>{{ b.narration }}</code></td>
+      <td><code>{{ b.extracted_ref or '-' }}</code></td>
+      <td class="num">₹{{ from_paise(b.credit_paise) }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" class="meta">No bank credit lines linked.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% if refunds %}
+<div class="section-title">Refunds</div>
+<table>
+  <thead><tr><th>Refund ID</th><th>Gateway</th><th>Status</th><th class="num">Amount</th></tr></thead>
+  <tbody>
+    {% for r in refunds %}
+    <tr><td><code>{{ r.refund_id }}</code></td><td>{{ r.gateway }}</td><td><code>{{ r.status }}</code></td><td class="num">₹{{ from_paise(r.amount_paise) }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% if chargebacks %}
+<div class="section-title">Chargebacks</div>
+<table>
+  <thead><tr><th>Dispute ID</th><th>Gateway</th><th>Reason</th><th>Status</th><th class="num">Amount</th><th>Opened</th></tr></thead>
+  <tbody>
+    {% for cb in chargebacks %}
+    <tr><td><code>{{ cb.dispute_id }}</code></td><td>{{ cb.gateway }}</td><td>{{ cb.reason }}</td><td><code>{{ cb.status }}</code></td><td class="num">₹{{ from_paise(cb.amount_paise) }}</td><td>{{ cb.opened_at }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% if webhooks %}
+<div class="section-title">Related Webhooks</div>
+<table>
+  <thead><tr><th>Event ID</th><th>Type</th><th>Status</th><th>Received At</th></tr></thead>
+  <tbody>
+    {% for w in webhooks %}
+    <tr><td><code>{{ w.event_id }}</code></td><td><code>{{ w.event_type }}</code></td><td><code>{{ w.process_status }}</code></td><td class="meta">{{ w.received_at }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

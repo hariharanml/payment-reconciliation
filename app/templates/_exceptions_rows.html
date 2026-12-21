@@ -1,0 +1,42 @@
+<table>
+  <thead>
+    <tr>
+      <th>Severity</th>
+      <th>Issue Type</th>
+      <th>Order ID</th>
+      <th>Payment / Ref ID</th>
+      <th class="num">Amount (INR)</th>
+      <th>Explanation</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in items %}
+    <tr>
+      <td><span class="badge b-{{ item.severity }}">{{ item.severity }}</span></td>
+      <td><code>{{ item.issue_type }}</code></td>
+      <td>
+        {% if item.order_id %}
+          <a href="/orders/{{ item.order_id }}" style="color:#1d4ed8;text-decoration:none;"><code>{{ item.order_id }}</code></a>
+        {% else %}-{% endif %}
+      </td>
+      <td><code>{{ item.payment_id or '-' }}</code></td>
+      <td class="num">₹{{ from_paise(item.amount_paise) }}</td>
+      <td>{{ item.explanation }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="meta">No exceptions match the current filters.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
+  <span class="meta">Showing {{ items|length }} of {{ total }} exception(s) — page {{ page }}</span>
+  <div style="display:flex;gap:8px;">
+    {% if page > 1 %}
+      <a class="btn btn-secondary" href="/exceptions?issue_type={{ issue_type }}&severity={{ severity }}&q={{ q }}&page={{ page - 1 }}&page_size={{ page_size }}">Prev</a>
+    {% endif %}
+    {% if (page * page_size) < total %}
+      <a class="btn btn-secondary" href="/exceptions?issue_type={{ issue_type }}&severity={{ severity }}&q={{ q }}&page={{ page + 1 }}&page_size={{ page_size }}">Next</a>
+    {% endif %}
+  </div>
+</div>

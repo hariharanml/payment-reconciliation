@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.db import get_db
 from app.engine.webhook import process_webhook_event
+from app.routers import api, pages
 
 settings = get_settings()
 
@@ -15,6 +16,9 @@ app = FastAPI(
     version=settings.app_version,
     description="Deterministic payment reconciliation engine and dashboard.",
 )
+
+app.include_router(api.router)
+app.include_router(pages.router)
 
 
 @app.get("/health", tags=["system"])
