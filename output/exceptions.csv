@@ -1,0 +1,67 @@
+issue_type,order_id,payment_id,amount,explanation
+DUPLICATE_PAYMENT,PG100140,pay_Uxf4X8ERz2S3Cf,639.20,Customer charged twice on razorpay for this order (original payment pay_J7ku9d5ztAhwiF).
+DUPLICATE_PAYMENT,PG100986,6205587187,719.20,Customer charged twice on cashfree for this order (original payment 3652796264).
+DUPLICATE_PAYMENT,PG101358,pay_WBUsYbjdrcqCCF,460.75,Customer charged twice on razorpay for this order (original payment pay_RSiLkAB4vpL6BY).
+DUPLICATE_PAYMENT,PG101955,3800960584,1198.50,Customer charged twice on cashfree for this order (original payment 2633335751).
+DUPLICATE_PAYMENT,PG102291,8607803914,2427.30,Customer charged twice on cashfree for this order (original payment 5057220218).
+DUPLICATE_PAYMENT,PG103813,pay_GGr4yY3pfPseKX,1917.60,Customer charged twice on razorpay for this order (original payment pay_W3TcxYEJDbrBus).
+DUPLICATE_PAYMENT,PG103869,pay_SsdZwZUdzEJ6u5,423.25,Customer charged twice on razorpay for this order (original payment pay_PEkVEsthRuMscZ).
+DUPLICATE_PAYMENT,PG104092,pay_6y7nz8N5RQR7Xd,719.10,Customer charged twice on razorpay for this order (original payment pay_wTw5Kfdjc8Ft5M).
+ORDER_MARKED_PAID_BUT_FAILED,PG100439,pay_vBDpL3y2PGnYDg,1198.50,"Store marks order paid, but only failed payment attempt(s) were found on razorpay with no captured payment."
+ORDER_MARKED_PAID_BUT_FAILED,PG101724,7433112483,809.10,"Store marks order paid, but only failed payment attempt(s) were found on cashfree with no captured payment."
+ORDER_MARKED_PAID_BUT_FAILED,PG102554,pay_kTaVQ2q4ST72Jm,460.75,"Store marks order paid, but only failed payment attempt(s) were found on razorpay with no captured payment."
+ORDER_MARKED_PAID_BUT_FAILED,PG102851,pay_zrLaKBXvZ3xZxY,1278.40,"Store marks order paid, but only failed payment attempt(s) were found on razorpay with no captured payment."
+ORDER_MARKED_PAID_BUT_FAILED,PG104737,pay_8XvNpB8CR2Tsy2,363.10,"Store marks order paid, but only failed payment attempt(s) were found on razorpay with no captured payment."
+SETTLEMENT_MISSING_IN_BANK,,UTR231010945975,79720.43,Razorpay settlement batch setl_t7rhN3EfRde7 (UTR UTR231010945975) dated 2026-11-13 has no matching NEFT credit in bank statement.
+AMOUNT_MISMATCH,PG100578,pay_wQ75QqRqp3UPEB,200.00,Captured payment INR 518.20 is INR 200.00 less than order total INR 718.20.
+AMOUNT_MISMATCH,PG100899,pay_XgMy97iRqejNAv,50.00,Captured payment INR 1094.95 is INR 50.00 less than order total INR 1144.95.
+AMOUNT_MISMATCH,PG102267,pay_stp83vjUb24swy,200.00,Captured payment INR 798.00 is INR 200.00 less than order total INR 998.00.
+AMOUNT_MISMATCH,PG104207,pay_9cLuWvzasfAPLe,150.00,Captured payment INR 178.20 is INR 150.00 less than order total INR 328.20.
+AMOUNT_MISMATCH,PG104690,4956225650,50.00,Captured payment INR 698.50 is INR 50.00 less than order total INR 748.50.
+CHARGEBACK_LOST,PG100918,disp_XM2TMgwWuD,1124.25,Lost razorpay dispute (fraudulent) for payment pay_VGhdw7YVcG5SGG is deducted in settlement setl_tQWiDXTHdRGi.
+CHARGEBACK_LOST,PG103347,disp_EFUpbNwich,499.00,Lost razorpay dispute (credit_not_processed) for payment pay_vGJfgEJehwGWat is deducted in settlement setl_rkpnLbHHBvV7.
+CHARGEBACK_LOST,PG104054,disp_9Cj2LNWA97,1198.00,"Lost cashfree dispute (credit_not_processed) for payment 7527394528 is post-cutoff (2026-12-22, after 2026-12-09)."
+CHARGEBACK_LOST,PG104493,disp_aLQAB7RABV,1347.75,"Lost razorpay dispute (duplicate) for payment pay_9QntuvFsL7ni6t is post-cutoff (2026-12-19, after 2026-12-09)."
+COD_REMITTANCE_MISSING,PG100100,,498.00,Delivered COD order (2026-11-10) has no courier remittance after 29 days (SLA is 10 days).
+COD_REMITTANCE_MISSING,PG100388,,1499.00,Delivered COD order (2026-11-11) has no courier remittance after 28 days (SLA is 10 days).
+COD_REMITTANCE_MISSING,PG101225,,2548.30,Delivered COD order (2026-11-12) has no courier remittance after 27 days (SLA is 10 days).
+COD_REMITTANCE_MISSING,PG102113,,385.75,Delivered COD order (2026-11-22) has no courier remittance after 17 days (SLA is 10 days).
+COD_REMITTANCE_MISSING,PG102702,,958.40,Delivered COD order (2026-11-20) has no courier remittance after 19 days (SLA is 10 days).
+COD_REMITTANCE_MISSING,PG103598,,1598.00,Delivered COD order (2026-11-13) has no courier remittance after 26 days (SLA is 10 days).
+COD_REMITTANCE_MISSING,PG104138,,559.20,Delivered COD order (2026-11-21) has no courier remittance after 18 days (SLA is 10 days).
+COD_REMITTANCE_MISSING,PG104273,,678.30,Delivered COD order (2026-11-03) has no courier remittance after 36 days (SLA is 10 days).
+COD_REMITTANCE_MISSING,PG104322,,528.20,Delivered COD order (2026-11-14) has no courier remittance after 25 days (SLA is 10 days).
+COD_REMITTANCE_MISSING,PG104374,,878.40,Delivered COD order (2026-11-17) has no courier remittance after 22 days (SLA is 10 days).
+COD_REMITTANCE_SHORT,PG101333,642491485961,150.00,Bluedart remitted INR 1198.50 against INR 1348.50 due for AWB 642491485961.
+COD_REMITTANCE_SHORT,PG102367,027679918244,100.00,Bluedart remitted INR 449.00 against INR 549.00 due for AWB 027679918244.
+COD_REMITTANCE_SHORT,PG103199,832420095410,100.00,Bluedart remitted INR 699.00 against INR 799.00 due for AWB 832420095410.
+COD_REMITTANCE_SHORT,PG103552,629772916169,100.00,Delhivery remitted INR 698.00 against INR 798.00 due for AWB 629772916169.
+COD_REMITTANCE_SHORT,PG104372,716892321711,100.00,Delhivery remitted INR 799.00 against INR 899.00 due for AWB 716892321711.
+PAYMENT_NOT_SETTLED,PG100231,3889041823,1017.45,Captured cashfree payment from 2026-11-09 is unsettled after 30 days (SLA is T+2).
+PAYMENT_NOT_SETTLED,PG100579,pay_hwnQYMeXcZJwxB,958.40,Captured razorpay payment from 2026-11-25 is unsettled after 14 days (SLA is T+2).
+PAYMENT_NOT_SETTLED,PG101424,pay_kSghNrLCKVs4S6,1199.00,Captured razorpay payment from 2026-11-09 is unsettled after 30 days (SLA is T+2).
+PAYMENT_NOT_SETTLED,PG101879,9131261832,549.00,Captured cashfree payment from 2026-11-21 is unsettled after 18 days (SLA is T+2).
+PAYMENT_NOT_SETTLED,PG103482,pay_ieYje6XD4pm9Cu,898.00,Captured razorpay payment from 2026-11-27 is unsettled after 12 days (SLA is T+2).
+PAYMENT_NOT_SETTLED,PG104059,pay_2N2bhMrvtEzbr5,799.00,Captured razorpay payment from 2026-11-02 is unsettled after 37 days (SLA is T+2).
+PAYMENT_NOT_SETTLED,PG104827,7100124334,1098.00,Captured cashfree payment from 2026-11-27 is unsettled after 12 days (SLA is T+2).
+REFUND_FAILED,PG101554,rfnd_uXdzDbns9XWt,448.20,Refund failed at gateway but store order still shows financial_status=refunded; no settlement deduction found.
+REFUND_FAILED,PG102478,rfnd_fECDNc6adAdP,549.00,Refund failed at gateway but store order still shows financial_status=refunded; no settlement deduction found.
+REFUND_FAILED,PG104172,rfnd_mwzgrjmE2YpT,498.00,Refund failed at gateway but store order still shows financial_status=refunded; no settlement deduction found.
+REFUND_FAILED,PG104189,rfnd_sfGP2HF2pVsJ,1198.50,Refund failed at gateway but store order still shows financial_status=refunded; no settlement deduction found.
+SETTLEMENT_AMOUNT_SHORT,,UTR919520984634,250.00,Cashfree settlement 84124710 (UTR UTR919520984634) expected INR 23633.04 but bank credited INR 23383.04.
+CHARGEBACK_OPEN,PG100911,disp_6STEu3KH9q,1797.75,Open razorpay dispute (fraudulent) opened 2026-12-03 is deducted in settlement.
+ORPHAN_PAYMENT,PG120012,pay_UujPGAP8TVcqTP,999.00,"Captured razorpay payment (not yet settled) references order PG120012, which is not in store orders for this month."
+ORPHAN_PAYMENT,PG120053,pay_Lq2VVKBZMB6NCd,799.00,"Captured razorpay payment (not yet settled) references order PG120053, which is not in store orders for this month."
+ORPHAN_PAYMENT,PG120151,pay_85ctFqb6MR3Jsb,799.00,"Captured razorpay payment (not yet settled) references order PG120151, which is not in store orders for this month."
+ORPHAN_PAYMENT,PG120289,pay_i7twMDq8g3tbiE,999.00,"Captured razorpay payment (not yet settled) references order PG120289, which is not in store orders for this month."
+ORPHAN_PAYMENT,PG120328,pay_Xc5eaFQTMmJQNT,999.00,"Captured razorpay payment (not yet settled) references order PG120328, which is not in store orders for this month."
+ORPHAN_PAYMENT,PG120366,pay_4GUn9H2dHtyFFK,799.00,"Captured razorpay payment (not yet settled) references order PG120366, which is not in store orders for this month."
+ORPHAN_PAYMENT,PG120429,pay_ZF7NfgKgbuqAYZ,499.00,"Captured razorpay payment (not yet settled) references order PG120429, which is not in store orders for this month."
+ORPHAN_PAYMENT,PG120525,pay_jxr7A2EtMKbrnY,999.00,"Captured razorpay payment (not yet settled) references order PG120525, which is not in store orders for this month."
+ORPHAN_PAYMENT,PG120841,pay_wSgFVMhJy5AYFz,499.00,"Captured razorpay payment (not yet settled) references order PG120841, which is not in store orders for this month."
+ORPHAN_PAYMENT,PG914441,pay_CXph9AFMvSvTKw,499.00,"Captured razorpay payment (settled in gateway payout) references order PG914441, which is not in store orders for this month."
+ORPHAN_PAYMENT,PG940139,pay_NTQaxis3kcnGTm,899.00,"Captured razorpay payment (settled in gateway payout) references order PG940139, which is not in store orders for this month."
+ORPHAN_PAYMENT,PG941819,pay_RMwLqHeGLRyMDq,649.00,"Captured razorpay payment (settled in gateway payout) references order PG941819, which is not in store orders for this month."
+ORPHAN_PAYMENT,PG950081,pay_KsHhkpVJ2cyANK,499.00,"Captured razorpay payment (settled in gateway payout) references order PG950081, which is not in store orders for this month."
+ORPHAN_PAYMENT,PG953665,pay_5bvnNByBysqCRi,1098.00,"Captured razorpay payment (settled in gateway payout) references order PG953665, which is not in store orders for this month."
+ORPHAN_PAYMENT,PG986829,pay_Lr9HXVJYqVwKiR,649.00,"Captured razorpay payment (settled in gateway payout) references order PG986829, which is not in store orders for this month."

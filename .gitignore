@@ -1,4 +1,4 @@
-# Python
+﻿# Python
 __pycache__/
 *.py[cod]
 *$py.class
@@ -27,6 +27,7 @@ htmlcov/
 .DS_Store
 Thumbs.db
 
-# Generated output (keep directory via .gitkeep if desired)
+# Generated output
 output/*.csv
+!output/exceptions.csv
 !output/.gitkeep
