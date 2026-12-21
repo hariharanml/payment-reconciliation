@@ -1,6 +1,7 @@
 """JSON API routes for totals, exceptions, CSV ingestion, and reconciliation runs."""
 from __future__ import annotations
 
+from collections import Counter
 import io
 from typing import Literal
 
@@ -10,11 +11,14 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.db import get_db
 from app.engine.export import render_exceptions_csv
 from app.engine.loaders import LoaderValidationError
 from app.engine.normalizers import from_paise
 from app.models import ReconciliationException
+from app.notifications.digest import render_digest_html, render_digest_text
+from app.notifications.resend_client import send_resend_email
 from app.services.reconcile_service import (
     DEFAULT_DATA_DIR,
     DEFAULT_OUTPUT_CSV,
@@ -220,3 +224,39 @@ def run_reconcile_endpoint(db: Session = Depends(get_db)):
                 "detail": str(exc),
             },
         )
+
+
+@router.post("/alerts/digest")
+def send_digest_endpoint():
+    """Render and send the reconciliation exception digest email via Resend.
+
+    Never crashes on missing API key or upstream failure; returns 200 with status.
+    """
+    settings = get_settings()
+    _, exceptions, totals = compute_reconciliation_from_files(data_dir=DEFAULT_DATA_DIR)
+    counts = dict(sorted(Counter(e.issue_type for e in exceptions).items()))
+    to_email = (
+        settings.resend_digest_to
+        or settings.alert_recipient_email
+        or settings.resend_from_email
+    )
+    html = render_digest_html(totals, counts, dashboard_url=settings.dashboard_url)
+    text = render_digest_text(totals, counts, dashboard_url=settings.dashboard_url)
+
+    result = send_resend_email(
+        api_key=settings.resend_api_key,
+        from_email=settings.resend_from_email,
+        to_email=to_email,
+        subject=f"Payment Reconciliation Digest ({len(exceptions)} exceptions)",
+        html=html,
+        text=text,
+    )
+    return {
+        "status": "sent" if result.ok else "failed",
+        "ok": result.ok,
+        "to": to_email,
+        "message_id": result.message_id,
+        "error": result.error,
+        "attempts": result.attempts,
+        "total_exceptions": len(exceptions),
+    }

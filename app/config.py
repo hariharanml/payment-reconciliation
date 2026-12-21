@@ -23,10 +23,12 @@ class Settings(BaseSettings):
     # HMAC-SHA256 shared secret for webhook signature verification
     webhook_secret: str = ""
 
-    # Resend email integration (optional for Module 1)
+    # Resend email integration (Module 6)
     resend_api_key: str = ""
     resend_from_email: str = "recon@example.com"
+    resend_digest_to: str = ""
     alert_recipient_email: str = ""
+    dashboard_url: str = "http://localhost:8000"
 
     # Default settlement SLA windows (days)
     gateway_settlement_window_days: int = 2
