@@ -266,6 +266,58 @@ def test_negative_net_settlement_batch_matches_bank():
     assert all(e.issue_type != "SETTLEMENT_MISSING_IN_BANK" for e in excs)
 
 
+def test_cod_remittance_late_uses_ist_date_not_utc():
+    # Delivered 2026-11-04T19:20:41Z == 2026-11-05T00:50:41+05:30 IST.
+    # Remitted 2026-11-15 -> 10 days in IST (on time), 11 days in UTC (false positive if naive).
+    orders = [
+        _order(
+            "PG_IST_OK",
+            50000,
+            pm="cod",
+            gw=None,
+            fs="pending",
+            delivered_at=datetime(2026, 11, 4, 19, 20, 41, tzinfo=timezone.utc),
+        ),
+        _order(
+            "PG_IST_LATE",
+            50000,
+            pm="cod",
+            gw=None,
+            fs="pending",
+            delivered_at=datetime(2026, 11, 4, 19, 20, 41, tzinfo=timezone.utc),
+        ),
+    ]
+    cod_rem = [
+        {
+            "courier": "Delhivery",
+            "awb": "AWB_OK",
+            "order_id": "PG_IST_OK",
+            "cod_collected_paise": 50000,
+            "remitted_amount_paise": 50000,
+            "remittance_ref": "REM_OK",
+            "remittance_date": date(2026, 11, 15),
+        },
+        {
+            "courier": "Delhivery",
+            "awb": "AWB_LATE",
+            "order_id": "PG_IST_LATE",
+            "cod_collected_paise": 50000,
+            "remitted_amount_paise": 50000,
+            "remittance_ref": "REM_LATE",
+            "remittance_date": date(2026, 11, 16),  # 11 days in IST
+        },
+    ]
+    bank = [
+        _bank(date(2026, 11, 15), "IMPS/REM_OK/DEL", "imps_cod", "REM_OK", credit=50000),
+        _bank(date(2026, 11, 16), "IMPS/REM_LATE/DEL", "imps_cod", "REM_LATE", credit=50000),
+    ]
+    ctx = build_match_context(orders, [], [], [], [], [], [], cod_rem, bank, cutoff_date=date(2026, 12, 9))
+    late = [e for e in evaluate_rules(ctx) if e.issue_type == "COD_REMITTANCE_LATE"]
+    assert [e.payment_id for e in late] == ["AWB_LATE"]
+    assert late[0].severity == "info"
+    assert compute_totals(ctx)["unexplained_delta_paise"] == 0
+
+
 def test_real_dataset_reconciliation_ties_out_to_zero_and_csv_valid(tmp_path: Path):
     out_csv = tmp_path / "exceptions.csv"
     ctx, exceptions, totals, count = run_reconciliation(

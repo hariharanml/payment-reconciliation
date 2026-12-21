@@ -1,4 +1,4 @@
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db import get_db
+from app.engine.webhook import process_webhook_event
 
 settings = get_settings()
 
@@ -40,3 +41,24 @@ def health_check(db: Session = Depends(get_db)):
         "environment": settings.environment,
         "database": db_status,
     }
+
+
+@app.post("/webhooks/payments", tags=["webhooks"])
+async def receive_payment_webhook(
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    """Receive and verify gateway webhook events (HMAC-SHA256 over raw body)."""
+    raw_body = await request.body()
+    event_id_header = request.headers.get("X-Event-Id")
+    signature_header = request.headers.get("X-Signature")
+    runtime_settings = get_settings()
+
+    status_code, body = process_webhook_event(
+        db=db,
+        secret=runtime_settings.webhook_secret,
+        raw_body=raw_body,
+        event_id_header=event_id_header,
+        signature_header=signature_header,
+    )
+    return JSONResponse(status_code=status_code, content=body)
