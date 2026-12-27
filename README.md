@@ -10,7 +10,7 @@
 Deterministic reconciliation of monthly e-commerce payments across Razorpay, Cashfree, and COD — with HMAC-verified webhooks and a rupee-level totals tie-out.  
 Track 02 submission for the Discover Pilgrim AI Intern Take-Home Challenge.
 
-- **Live app:** https://payment-reconciliation-hxeg.onrender.com
+- **Live app:**  https://payment-reconciliation-hxeg.onrender.com
 - **Required output:** [`output/exceptions.csv`](output/exceptions.csv) — 66 rows, 12 issue types, ₹0.00 unexplained delta
 - **Build log:** [`BUILD_LOG.md`](BUILD_LOG.md) — problem, mermaid architecture diagram, decisions, edge cases, limitations, running cost
 
